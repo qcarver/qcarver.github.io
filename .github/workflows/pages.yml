@@ -53,6 +53,9 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Install test dependency
+        run: python -m pip install pytest
+
       - name: Test Q
         working-directory: Q
         run: python -m pytest -q
