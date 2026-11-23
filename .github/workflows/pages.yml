@@ -1,0 +1,88 @@
+name: Deploy Überproject-Q to GitHub Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Q
+        uses: actions/checkout@v6
+        with:
+          repository: qcarver/Q
+          ref: main
+          path: Q
+
+      - name: Check out Thesis
+        uses: actions/checkout@v6
+        with:
+          repository: qcarver/Thesis
+          ref: master
+          path: Thesis
+
+      - name: Check out Wumpus
+        uses: actions/checkout@v6
+        with:
+          repository: qcarver/wumpus
+          ref: master
+          path: wumpus
+
+      - name: Check out Nate's Clock
+        uses: actions/checkout@v6
+        with:
+          repository: qcarver/NatesClock
+          ref: master
+          path: NatesClock
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Test Q
+        working-directory: Q
+        run: python -m pytest -q
+
+      - name: Build public launchpad
+        working-directory: Q
+        run: python -m generator --target public
+
+      - name: Reject links in the public artifact
+        run: |
+          if find Q/build/public -type l | grep -q .; then
+            echo "Public artifact contains a symbolic link"
+            exit 1
+          fi
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: Q/build/public
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
