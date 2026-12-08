@@ -48,6 +48,13 @@ jobs:
           ref: master
           path: NatesClock
 
+      - name: Check out Twits
+        uses: actions/checkout@v6
+        with:
+          repository: qcarver/Twits
+          ref: main
+          path: Twits
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
