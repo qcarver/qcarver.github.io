@@ -55,6 +55,13 @@ jobs:
           ref: main
           path: Twits
 
+      - name: Check out Resume
+        uses: actions/checkout@v6
+        with:
+          repository: qcarver/resume
+          ref: main
+          path: resume
+
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
